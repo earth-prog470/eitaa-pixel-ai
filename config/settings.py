@@ -130,3 +130,23 @@ except ValueError as exc:
     raise ValueError("AI_ENGINE_TIMEOUT_SECONDS must be an integer.") from exc
 if not 1 <= AI_ENGINE_TIMEOUT_SECONDS <= 300:
     raise ValueError("AI_ENGINE_TIMEOUT_SECONDS must be between 1 and 300.")
+
+AI_ENGINE_ENABLED_MODELS = tuple(
+    model_id.strip()
+    for model_id in os.getenv(
+        "AI_ENGINE_ENABLED_MODELS",
+        "gpt-image-2.6-sunburst,gpt-image-2.6-flare,"
+        "gemini-nano-banana-3,seedream-5-0-260128,qwen-image-3.0-pro",
+    ).split(",")
+    if model_id.strip()
+)
+AI_ENGINE_MAX_IMAGES = int(os.getenv("AI_ENGINE_MAX_IMAGES", "2"))
+if not 1 <= AI_ENGINE_MAX_IMAGES <= 2:
+    raise ValueError("AI_ENGINE_MAX_IMAGES must be either 1 or 2.")
+AI_ENGINE_MAX_OUTPUT_BYTES = 25 * 1024 * 1024
+AVALAI_IMAGE_ALLOWED_HOSTS = tuple(
+    host.strip().lower()
+    for host in os.getenv("AVALAI_IMAGE_ALLOWED_HOSTS", "api.avalai.ir").split(",")
+    if host.strip()
+)
+DATA_UPLOAD_MAX_MEMORY_SIZE = 12 * 1024 * 1024

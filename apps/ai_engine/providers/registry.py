@@ -5,11 +5,13 @@ from django.conf import settings
 
 from apps.ai_engine.exceptions import ProviderNotConfigured
 from apps.ai_engine.providers.base import AIProvider
+from apps.ai_engine.providers.avalai import AvalAIProvider
 from apps.ai_engine.providers.demo import DemoProvider
 
 _PROVIDER_NAME_PATTERN = re.compile(r"^[a-z][a-z0-9_-]*$")
 _PROVIDER_FACTORIES: dict[str, Callable[[], AIProvider]] = {
     "mock": DemoProvider,
+    "avalai": AvalAIProvider,
 }
 
 

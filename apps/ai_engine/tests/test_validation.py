@@ -19,22 +19,33 @@ def make_png(width=64, height=64):
 
 
 class GenerationInputValidationTests(SimpleTestCase):
-    def test_normalizes_prompt_and_accepts_supported_dimensions(self):
-        request = validate_text_to_image_request("  یک منظره  ", width=512, height=768)
+    def test_normalizes_prompt_and_accepts_supported_model_options(self):
+        request = validate_text_to_image_request(
+            "  یک منظره  ",
+            size="1024x1536",
+            quality="high",
+        )
 
         self.assertEqual(request.prompt, "یک منظره")
-        self.assertEqual((request.width, request.height), (512, 768))
+        self.assertEqual(request.size, "1024x1536")
+        self.assertEqual(request.quality, "high")
 
-    def test_rejects_blank_prompt_and_invalid_dimensions(self):
-        for prompt, dimensions in (
-            ("  ", {"width": 512, "height": 512}),
-            ("یک تصویر", {"width": 63, "height": 512}),
-            ("یک تصویر", {"width": 513, "height": 512}),
-            ("یک تصویر", {"width": True, "height": 512}),
+    def test_rejects_blank_prompt_and_unsupported_model_options(self):
+        for prompt, options in (
+            ("  ", {"size": "1024x1024"}),
+            ("یک تصویر", {"size": "800x800"}),
+            ("یک تصویر", {"quality": "xhigh"}),
+            (
+                "یک تصویر",
+                {
+                    "model_id": "gemini-nano-banana-3",
+                    "size": "1024x1024",
+                },
+            ),
         ):
-            with self.subTest(prompt=prompt, dimensions=dimensions):
+            with self.subTest(prompt=prompt, options=options):
                 with self.assertRaises(InvalidGenerationInput):
-                    validate_text_to_image_request(prompt, **dimensions)
+                    validate_text_to_image_request(prompt, **options)
 
     def test_accepts_real_png_and_preserves_upload_position(self):
         upload = make_png()

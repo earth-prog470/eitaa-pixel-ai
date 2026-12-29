@@ -1,7 +1,7 @@
 from collections.abc import Callable
 from typing import BinaryIO, NoReturn
 
-from apps.ai_engine.domain import GenerationResult, GenerationStatus
+from apps.ai_engine.domain import GeneratedImage, GenerationResult, GenerationStatus
 from apps.ai_engine.exceptions import (
     AIEngineError,
     ProviderCapabilityUnavailable,
@@ -31,16 +31,20 @@ class GenerationService:
         self,
         prompt: str,
         *,
+        model_id: str | None = None,
         negative_prompt: str = "",
-        width: int = 1024,
-        height: int = 1024,
+        size: str = "",
+        quality: str = "",
+        output_count: int = 1,
         on_status_change: StatusCallback | None = None,
     ) -> GenerationResult:
         request = validate_text_to_image_request(
             prompt,
+            model_id=model_id,
             negative_prompt=negative_prompt,
-            width=width,
-            height=height,
+            size=size,
+            quality=quality,
+            output_count=output_count,
         )
         if not isinstance(self._provider, TextToImageProvider):
             raise ProviderCapabilityUnavailable(
@@ -49,6 +53,7 @@ class GenerationService:
         return self._execute(
             lambda: self._provider.generate(request),
             on_status_change,
+            request.output_count,
         )
 
     def image_to_image(
@@ -56,6 +61,10 @@ class GenerationService:
         prompt: str,
         image_file: BinaryIO | bytes | bytearray | memoryview,
         *,
+        model_id: str | None = None,
+        size: str = "",
+        quality: str = "",
+        output_count: int = 1,
         strength: float = 0.75,
         negative_prompt: str = "",
         on_status_change: StatusCallback | None = None,
@@ -63,6 +72,10 @@ class GenerationService:
         request = validate_image_to_image_request(
             prompt,
             image_file,
+            model_id=model_id,
+            size=size,
+            quality=quality,
+            output_count=output_count,
             strength=strength,
             negative_prompt=negative_prompt,
         )
@@ -73,12 +86,14 @@ class GenerationService:
         return self._execute(
             lambda: self._provider.edit(request),
             on_status_change,
+            request.output_count,
         )
 
     @staticmethod
     def _execute(
         operation: Callable[[], GenerationResult],
         on_status_change: StatusCallback | None,
+        expected_count: int,
     ) -> GenerationResult:
         if on_status_change is not None:
             on_status_change(GenerationStatus.PROCESSING)
@@ -105,17 +120,21 @@ class GenerationService:
         if result.status is GenerationStatus.DEMO:
             if (
                 not result.demo
-                or result.image_bytes is not None
-                or result.image_mime_type is not None
+                or result.images
             ):
                 GenerationService._raise_invalid_result(on_status_change)
         elif result.status is GenerationStatus.SUCCEEDED:
             if (
                 result.demo
-                or not isinstance(result.image_bytes, bytes)
-                or not result.image_bytes
-                or result.image_mime_type
-                not in {"image/jpeg", "image/png", "image/webp"}
+                or len(result.images) != expected_count
+                or any(
+                    not isinstance(image, GeneratedImage)
+                    or not isinstance(image.image_bytes, bytes)
+                    or not image.image_bytes
+                    or image.image_mime_type
+                    not in {"image/jpeg", "image/png", "image/webp"}
+                    for image in result.images
+                )
             ):
                 GenerationService._raise_invalid_result(on_status_change)
         else:

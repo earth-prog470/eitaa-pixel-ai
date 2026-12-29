@@ -30,3 +30,23 @@ class ProviderRequestError(AIEngineError):
 
 class ProviderTimeoutError(AIEngineError):
     code = "provider_timeout"
+
+
+class ProviderAuthenticationError(AIEngineError):
+    code = "provider_authentication_error"
+
+
+class ProviderRateLimitError(AIEngineError):
+    code = "provider_rate_limit"
+
+
+class ProviderAccountError(AIEngineError):
+    code = "provider_account_error"
+
+
+class ModelUnavailableError(AIEngineError):
+    code = "model_unavailable"
+
+
+class ProviderOutputError(AIEngineError):
+    code = "provider_output_error"
