@@ -122,3 +122,11 @@ MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+AI_ENGINE_PROVIDER = os.getenv("AI_ENGINE_PROVIDER", "mock").strip().lower()
+try:
+    AI_ENGINE_TIMEOUT_SECONDS = int(os.getenv("AI_ENGINE_TIMEOUT_SECONDS", "30"))
+except ValueError as exc:
+    raise ValueError("AI_ENGINE_TIMEOUT_SECONDS must be an integer.") from exc
+if not 1 <= AI_ENGINE_TIMEOUT_SECONDS <= 300:
+    raise ValueError("AI_ENGINE_TIMEOUT_SECONDS must be between 1 and 300.")

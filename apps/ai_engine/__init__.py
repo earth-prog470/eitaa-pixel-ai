@@ -1,1 +1,1 @@
-"""AI engine boundary; generation features are out of scope for Phase 1."""
+"""Provider-independent image-generation contracts and services."""

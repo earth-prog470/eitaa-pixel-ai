@@ -8,3 +8,10 @@
 - Added a generic JSON health endpoint and homepage/health tests.
 - Documented architecture, requirements, data configuration, security, deployment, testing, Eitaa integration boundaries, and the AI-engine boundary.
 - No image generation, Eitaa authentication, account workflows, project persistence, or credits behavior was added.
+
+## AI Engine foundation
+
+- Added independent text-to-image and image-to-image provider contracts, a provider registry, and a Django-independent service layer.
+- Added strict prompt, dimensions, strength, and uploaded-image validation plus timeout/error and in-memory processing-status handling.
+- Added a clearly labeled, non-generative Demo Provider as the only registered provider. No paid service, real API integration, UI, or API key was activated.
+- Added unit coverage for validation, provider selection, demo semantics, credentials, and timeout handling.
