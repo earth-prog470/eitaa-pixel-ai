@@ -20,7 +20,8 @@ db.sqlite3-journal
 staticfiles/
 
 # User uploads and generated images
-media/
+media/*
+!media/.gitkeep
 uploads/
 generated/
 
