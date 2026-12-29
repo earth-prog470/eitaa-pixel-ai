@@ -72,27 +72,27 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
-DATABASE_ENGINE = os.getenv(
-    "DJANGO_DB_ENGINE", "django.db.backends.sqlite3"
-).strip()
-if DATABASE_ENGINE == "django.db.backends.sqlite3":
+DB_ENGINE = os.getenv("DB_ENGINE", "sqlite").strip().lower() or "sqlite"
+if DB_ENGINE == "postgresql":
     DATABASES = {
         "default": {
-            "ENGINE": DATABASE_ENGINE,
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": os.getenv("DB_NAME", "pixelai"),
+            "USER": os.getenv("DB_USER", ""),
+            "PASSWORD": os.getenv("DB_PASSWORD", ""),
+            "HOST": os.getenv("DB_HOST", "localhost"),
+            "PORT": os.getenv("DB_PORT", "5432"),
+        }
+    }
+elif DB_ENGINE == "sqlite":
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
             "NAME": BASE_DIR / os.getenv("DJANGO_DB_NAME", "db.sqlite3"),
         }
     }
 else:
-    DATABASES = {
-        "default": {
-            "ENGINE": DATABASE_ENGINE,
-            "NAME": os.getenv("DJANGO_DB_NAME", "pixelai"),
-            "USER": os.getenv("DJANGO_DB_USER", ""),
-            "PASSWORD": os.getenv("DJANGO_DB_PASSWORD", ""),
-            "HOST": os.getenv("DJANGO_DB_HOST", "localhost"),
-            "PORT": os.getenv("DJANGO_DB_PORT", ""),
-        }
-    }
+    raise ValueError("DB_ENGINE must be either 'sqlite' or 'postgresql'.")
 
 AUTH_PASSWORD_VALIDATORS = [
     {
