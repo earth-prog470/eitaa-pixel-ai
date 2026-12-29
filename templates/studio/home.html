@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}خانه | پیکسل‌ای‌آی استودیو{% endblock %}
+
+{% block content %}
+<section class="hero-card" aria-labelledby="welcome-title">
+  <div class="hero-copy">
+    <span class="eyebrow"><span class="status-dot" aria-hidden="true"></span> خلاقیت، یک قدم جلوتر</span>
+    <h1 id="welcome-title">به پیکسل‌ای‌آی خوش آمدید</h1>
+    <p class="hero-description">
+      ایده‌های تصویری‌تان را در فضایی ساده و همراه با هوش مصنوعی به واقعیت نزدیک کنید.
+      استودیوی شما برای شروع آماده است.
+    </p>
+    <a class="button button-primary" href="{% url 'studio' %}">
+      رفتن به استودیو <span aria-hidden="true">←</span>
+    </a>
+  </div>
+  <div class="hero-art" aria-hidden="true">
+    <div class="art-orbit orbit-one"></div>
+    <div class="art-orbit orbit-two"></div>
+    <div class="art-core"><span>✦</span></div>
+    <span class="spark spark-one">✧</span>
+    <span class="spark spark-two">✦</span>
+  </div>
+</section>
+
+<section class="welcome-section" aria-labelledby="start-title">
+  <div class="section-heading">
+    <span class="section-kicker">شروع مسیر</span>
+    <h2 id="start-title">همه‌چیز از یک ایده شروع می‌شود</h2>
+    <p>فعلاً با فضای کار آشنا شوید؛ ابزارهای ویرایش در مرحله‌های بعدی اضافه می‌شوند.</p>
+  </div>
+  <a class="feature-card" href="{% url 'studio' %}">
+    <span class="feature-icon" aria-hidden="true">✳</span>
+    <span class="feature-text">
+      <strong>فضای استودیو</strong>
+      <span>ورود به محیط آمادهٔ توسعه</span>
+    </span>
+    <span class="feature-arrow" aria-hidden="true">←</span>
+  </a>
+</section>
+{% endblock %}

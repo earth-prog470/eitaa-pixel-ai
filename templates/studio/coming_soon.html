@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}استودیو | پیکسل‌ای‌آی{% endblock %}
+
+{% block content %}
+<section class="message-card" aria-labelledby="studio-title">
+  <span class="message-icon" aria-hidden="true">✦</span>
+  <span class="section-kicker">فضای کار</span>
+  <h1 id="studio-title">استودیو در حال آماده‌سازی است</h1>
+  <p>زیرساخت اولیه آماده است. ابزارهای ویرایش تصویر در مرحلهٔ بعدی به این فضا اضافه می‌شوند.</p>
+  <a class="button button-secondary" href="{% url 'home' %}">بازگشت به خانه</a>
+</section>
+{% endblock %}

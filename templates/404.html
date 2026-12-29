@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}صفحه پیدا نشد | پیکسل‌ای‌آی{% endblock %}
+
+{% block content %}
+<section class="message-card" aria-labelledby="not-found-title">
+  <span class="message-icon" aria-hidden="true">؟</span>
+  <span class="section-kicker">خطای ۴۰۴</span>
+  <h1 id="not-found-title">این صفحه پیدا نشد</h1>
+  <p>نشانی واردشده در دسترس نیست یا ممکن است جابه‌جا شده باشد.</p>
+  <a class="button button-primary" href="{% url 'home' %}">بازگشت به صفحهٔ اصلی</a>
+</section>
+{% endblock %}

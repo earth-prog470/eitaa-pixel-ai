@@ -1,0 +1,39 @@
+{% load static %}
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101019">
+  <meta name="description" content="پیکسل‌ای‌آی؛ فضای خلاقانه ویرایش تصویر با هوش مصنوعی">
+  <title>{% block title %}پیکسل‌ای‌آی استودیو{% endblock %}</title>
+  <link rel="icon" href="{% static 'images/brand.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+  <script src="{% static 'js/site.js' %}" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">رفتن به محتوای اصلی</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="{% url 'home' %}" aria-label="پیکسل‌ای‌آی، صفحهٔ اصلی">
+        <img src="{% static 'images/brand.svg' %}" alt="" width="40" height="40">
+        <span>پیکسل<span class="brand-accent">‌ای‌آی</span></span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">
+        <span class="sr-only">باز کردن فهرست</span>
+        <span aria-hidden="true">☰</span>
+      </button>
+      <nav class="primary-nav" id="primary-nav" aria-label="فهرست اصلی">
+        <a href="{% url 'home' %}">خانه</a>
+        <a href="{% url 'studio' %}">استودیو</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main-content" class="page-shell">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">
+    <p>پیکسل‌ای‌آی استودیو <span aria-hidden="true">·</span> فضایی برای ایده‌های تصویری شما</p>
+  </footer>
+</body>
+</html>
