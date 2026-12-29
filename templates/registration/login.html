@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}ورود | پیکسل‌ای‌آی{% endblock %}
+
+{% block content %}
+<section class="studio-panel login-panel" aria-labelledby="login-title">
+  <h1 id="login-title">ورود به حساب</h1>
+  <form method="post">
+    {% csrf_token %}
+    {% if form.errors %}
+      <div class="form-alert" role="alert">نام کاربری یا گذرواژه معتبر نیست.</div>
+    {% endif %}
+    <div class="form-field">
+      <label for="{{ form.username.id_for_label }}">نام کاربری</label>
+      {{ form.username }}
+    </div>
+    <div class="form-field">
+      <label for="{{ form.password.id_for_label }}">گذرواژه</label>
+      {{ form.password }}
+    </div>
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="button button-primary" type="submit">ورود</button>
+  </form>
+</section>
+{% endblock %}

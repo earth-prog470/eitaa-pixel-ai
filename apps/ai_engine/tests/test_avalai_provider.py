@@ -47,19 +47,20 @@ class AvalAIProviderTests(SimpleTestCase):
         self.addCleanup(client.close)
         return AvalAIProvider(client=client)
 
-    def image_response(self):
+    def image_response(self, request=None):
         return httpx.Response(
             200,
             json={
                 "created": 1,
                 "data": [{"b64_json": self.image_base64}],
             },
+            request=request,
         )
 
     def test_text_generation_uses_mock_api_and_model_specific_options(self):
         def handler(request):
             self.requests.append(request)
-            return self.image_response()
+            return self.image_response(request)
 
         provider = self.provider_for(handler)
         result = provider.generate(
@@ -85,7 +86,7 @@ class AvalAIProviderTests(SimpleTestCase):
     def test_models_without_documented_size_or_quality_receive_neither(self):
         def handler(request):
             self.requests.append(request)
-            return self.image_response()
+            return self.image_response(request)
 
         provider = self.provider_for(handler)
         result = provider.generate(
@@ -105,7 +106,7 @@ class AvalAIProviderTests(SimpleTestCase):
     def test_image_edit_uses_mock_multipart_endpoint(self):
         def handler(request):
             self.requests.append(request)
-            return self.image_response()
+            return self.image_response(request)
 
         provider = self.provider_for(handler)
         result = provider.edit(
@@ -131,6 +132,7 @@ class AvalAIProviderTests(SimpleTestCase):
     def test_rate_limit_account_and_unavailable_model_errors_are_localized(self):
         cases = (
             (429, "rate_limit_error", ProviderRateLimitError),
+            (429, "insufficient_quota", ProviderAccountError),
             (402, "insufficient_quota", ProviderAccountError),
             (404, "model_not_found", ModelUnavailableError),
         )
@@ -147,6 +149,7 @@ class AvalAIProviderTests(SimpleTestCase):
                                 "code": code,
                             }
                         },
+                        request=request,
                     )
 
                 provider = self.provider_for(handler)
@@ -161,7 +164,10 @@ class AvalAIProviderTests(SimpleTestCase):
 
     def test_timeout_is_normalized_without_retrying(self):
         def handler(request):
-            raise httpx.ReadTimeout("private transport details")
+            raise httpx.ReadTimeout(
+                "private transport details",
+                request=request,
+            )
 
         provider = self.provider_for(handler)
 
@@ -183,6 +189,7 @@ class AvalAIProviderTests(SimpleTestCase):
                     "created": 1,
                     "data": [{"url": "https://api.avalai.ir/output.png"}],
                 },
+                request=request,
             )
 
         provider = self.provider_for(handler)

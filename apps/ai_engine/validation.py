@@ -5,6 +5,7 @@ from typing import BinaryIO
 
 from PIL import Image, UnidentifiedImageError
 
+from apps.ai_engine.catalog import validate_model_options
 from apps.ai_engine.domain import ImageToImageRequest, TextToImageRequest
 from apps.ai_engine.exceptions import InvalidGenerationInput
 
@@ -45,33 +46,29 @@ def _validate_optional_prompt(value: str) -> str:
     return prompt
 
 
-def _validate_dimensions(width: int, height: int) -> None:
-    for name, dimension in (("width", width), ("height", height)):
-        if (
-            isinstance(dimension, bool)
-            or not isinstance(dimension, int)
-            or not MIN_IMAGE_DIMENSION <= dimension <= MAX_IMAGE_DIMENSION
-            or dimension % 8
-        ):
-            raise InvalidGenerationInput(
-                f"{name} must be a multiple of 8 between "
-                f"{MIN_IMAGE_DIMENSION} and {MAX_IMAGE_DIMENSION}."
-            )
-
-
 def validate_text_to_image_request(
     prompt: str,
     *,
+    model_id: str | None = None,
     negative_prompt: str = "",
-    width: int = 1024,
-    height: int = 1024,
+    size: str = "",
+    quality: str = "",
+    output_count: int = 1,
 ) -> TextToImageRequest:
-    _validate_dimensions(width, height)
+    model = validate_model_options(
+        model_id,
+        operation="text-to-image",
+        size=size,
+        quality=quality,
+        output_count=output_count,
+    )
     return TextToImageRequest(
         prompt=_validate_prompt(prompt, "prompt"),
+        model_id=model.model_id,
         negative_prompt=_validate_optional_prompt(negative_prompt),
-        width=width,
-        height=height,
+        size=size or None,
+        quality=quality or None,
+        output_count=output_count,
     )
 
 
@@ -160,9 +157,20 @@ def validate_image_to_image_request(
     prompt: str,
     image_file: BinaryIO | bytes | bytearray | memoryview,
     *,
+    model_id: str | None = None,
+    size: str = "",
+    quality: str = "",
+    output_count: int = 1,
     strength: float = 0.75,
     negative_prompt: str = "",
 ) -> ImageToImageRequest:
+    model = validate_model_options(
+        model_id,
+        operation="image-to-image",
+        size=size,
+        quality=quality,
+        output_count=output_count,
+    )
     if (
         isinstance(strength, bool)
         or not isinstance(strength, (int, float))
@@ -177,6 +185,10 @@ def validate_image_to_image_request(
         prompt=_validate_prompt(prompt, "prompt"),
         image_bytes=image_bytes,
         image_mime_type=image_mime_type,
+        model_id=model.model_id,
+        size=size or None,
+        quality=quality or None,
+        output_count=output_count,
         strength=float(strength),
         negative_prompt=_validate_optional_prompt(negative_prompt),
     )

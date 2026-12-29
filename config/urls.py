@@ -1,11 +1,14 @@
 from django.contrib import admin
-from django.conf import settings
-from django.conf.urls.static import static
+from django.contrib.auth import views as auth_views
 from django.http import JsonResponse
 from django.urls import path
-from django.views.generic import TemplateView
 
-from apps.studio.views import home
+from apps.studio.views import (
+    generate_image,
+    generated_image,
+    home,
+    studio_dashboard,
+)
 
 
 def health_check(request):
@@ -14,15 +17,30 @@ def health_check(request):
 urlpatterns = [
     path("", home, name="home"),
     path("health/", health_check, name="health"),
+    path("studio/", studio_dashboard, name="studio"),
     path(
-        "studio/",
-        TemplateView.as_view(template_name="studio/coming_soon.html"),
-        name="studio",
+        "v1/images/generations",
+        generate_image,
+        {"operation": "text-to-image"},
+        name="image-generation",
+    ),
+    path(
+        "v1/images/edits",
+        generate_image,
+        {"operation": "image-to-image"},
+        name="image-edit",
+    ),
+    path(
+        "generated/<uuid:image_id>/",
+        generated_image,
+        name="generated-image",
+    ),
+    path(
+        "accounts/login/",
+        auth_views.LoginView.as_view(template_name="registration/login.html"),
+        name="login",
     ),
     path("admin/", admin.site.urls),
 ]
-
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 
 handler404 = "config.views.custom_404"

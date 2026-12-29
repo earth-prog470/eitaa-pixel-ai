@@ -87,6 +87,8 @@ def get_enabled_models() -> tuple[ImageModel, ...]:
 
 
 def get_model(model_id: str | None = None) -> ImageModel:
+    if model_id is not None and not isinstance(model_id, str):
+        raise InvalidGenerationInput("شناسهٔ مدل معتبر نیست.")
     selected_id = model_id or DEFAULT_MODEL_ID
     model = _MODELS_BY_ID.get(selected_id)
     if model is None or model.model_id not in _enabled_model_ids():

@@ -4,10 +4,14 @@
 - `DJANGO_DEBUG` defaults to false. Set `DJANGO_ALLOWED_HOSTS` explicitly for each deployment; it is a comma-separated list.
 - `.gitignore` excludes environment files except `.env.example`, local databases, virtual environments, static build output, and uploaded/generated media. Keep `.env.example` limited to placeholders.
 - CSRF, session, authentication, and clickjacking middleware remain enabled.
-- The development server may serve local media only when `DEBUG` is enabled. Do not use it to serve uploads in production; validate uploads and use an appropriately configured production media service.
+- Generated images are stored under `MEDIA_ROOT` but are not exposed through a public media URL, including in development. They are served only through an authenticated endpoint that filters by the owning user. Do not re-enable direct public media serving for generated user content.
 - The health endpoint returns only a generic status and does not disclose settings or credentials.
-- Eitaa identity verification and real AI provider network calls are not implemented. The AI engine defaults to a non-generative demo provider. Do not trust client-provided identity or expose provider credentials when adding those features.
+- Eitaa identity verification is not implemented. Django authentication is required for generation/history; do not treat client-provided Eitaa identity as verified.
 - AI provider credentials are read from environment variables only. Keep `.env` private, use only placeholders in `.env.example`, and do not configure a real provider before product/security approval.
-- Image inputs are size-limited and decoded with Pillow to validate actual JPEG/PNG/WebP content and dimensions; client-provided filenames and MIME types are not trusted.
+- Image inputs are size-limited and decoded with Pillow to validate actual JPEG/PNG/WebP content and dimensions; client-provided filenames and MIME types are not trusted. Provider outputs receive similar format, pixel and byte-size checks.
+- AvalAI requests are sent only from the backend. The API key comes from `AVALAI_API_KEY` and must never be included in browser assets, logs, responses, or commits. The UI requires per-request cost confirmation; model access and provider billing remain account-dependent.
+- Requests require CSRF protection and are throttled to one per user per 60 seconds. The default local-memory cache is process-local; production deployments with multiple workers must configure a shared cache backend.
+- Provider-returned image URLs are fetched only over HTTPS from exact hosts in `AVALAI_IMAGE_ALLOWED_HOSTS`, with redirects and environment proxy use disabled and a strict output-size cap. Do not add an output host until verified against provider documentation and deployment requirements.
+- Generation history contains prompts and output references. Keep database backups and media storage private, and avoid placing personal or secret information in prompts.
 
 For production, configure HTTPS, secure cookies, a strict host allowlist, logging, backups, and Django's deployment checks for the exact hosting environment.

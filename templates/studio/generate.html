@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block title %}استودیو تصویر | پیکسل‌ای‌آی{% endblock %}
+
+{% block content %}
+<section class="studio-intro" aria-labelledby="studio-title">
+  <span class="section-kicker">استودیوی تصویر</span>
+  <h1 id="studio-title">ایده‌ات را به تصویر تبدیل کن</h1>
+  <p>مدل تصویر را انتخاب کن؛ تولید و ویرایش از طریق سرور انجام می‌شود.</p>
+</section>
+
+{% if not user.is_authenticated %}
+  <section class="notice-card" aria-label="نیاز به ورود">
+    <p>برای ارسال درخواست و دیدن تاریخچه، ابتدا وارد حساب کاربری شوید.</p>
+    <a class="button button-primary" href="{% url 'login' %}?next={{ request.path|urlencode }}">ورود</a>
+  </section>
+{% else %}
+  <section class="notice-card" aria-label="هزینه و وضعیت سرویس">
+    <p><strong>توجه:</strong> درخواست به سرویس انتخاب‌شده ارسال می‌شود و ممکن است هزینه داشته باشد. درخواست تنها پس از تأیید شما ارسال خواهد شد.</p>
+    <p>دسترسی به مدل‌ها و هزینهٔ نهایی به تنظیمات و حساب AvalAI شما وابسته است. این پروژه پیش از ارسال، امکان دسترسی حساب به هر مدل را تضمین نمی‌کند.</p>
+  </section>
+
+  {% if error_message %}
+    <div class="form-alert" role="alert">{{ error_message }}</div>
+  {% endif %}
+
+  <section class="studio-panel" aria-labelledby="form-title">
+    <h2 id="form-title">درخواست تصویر</h2>
+    {% if models %}
+      <form
+        id="image-generation-form"
+        method="post"
+        action="{% url 'image-generation' %}"
+        enctype="multipart/form-data"
+        data-generation-action="{% url 'image-generation' %}"
+        data-edit-action="{% url 'image-edit' %}"
+      >
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          <div class="form-alert" role="alert">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="form-field">
+          <label for="{{ form.operation.id_for_label }}">{{ form.operation.label }}</label>
+          {{ form.operation }}
+          {{ form.operation.errors }}
+        </div>
+        <div class="form-field">
+          <label for="{{ form.model_id.id_for_label }}">{{ form.model_id.label }}</label>
+          {{ form.model_id }}
+          {{ form.model_id.errors }}
+        </div>
+        <div class="form-field">
+          <label for="{{ form.prompt.id_for_label }}">{{ form.prompt.label }}</label>
+          {{ form.prompt }}
+          {{ form.prompt.errors }}
+        </div>
+        <div class="form-field" id="source-image-field">
+          <label for="{{ form.source_image.id_for_label }}">{{ form.source_image.label }}</label>
+          <input
+            id="{{ form.source_image.id_for_label }}"
+            name="{{ form.source_image.html_name }}"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            aria-describedby="source-image-help"
+          >
+          <small id="source-image-help">فقط تصویر JPEG، PNG یا WebP تا سقف ۱۰ مگابایت پذیرفته می‌شود.</small>
+          {{ form.source_image.errors }}
+        </div>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="{{ form.size.id_for_label }}">{{ form.size.label }}</label>
+            {{ form.size }}
+            {{ form.size.errors }}
+          </div>
+          <div class="form-field">
+            <label for="{{ form.quality.id_for_label }}">{{ form.quality.label }}</label>
+            {{ form.quality }}
+            {{ form.quality.errors }}
+          </div>
+          <div class="form-field">
+            <label for="{{ form.output_count.id_for_label }}">{{ form.output_count.label }}</label>
+            {{ form.output_count }}
+            {{ form.output_count.errors }}
+          </div>
+        </div>
+        <div class="form-field consent-field">
+          <label for="{{ form.confirm_cost.id_for_label }}">
+            {{ form.confirm_cost }}
+            <span>{{ form.confirm_cost.label }}</span>
+          </label>
+          {{ form.confirm_cost.errors }}
+        </div>
+        <button class="button button-primary" type="submit">ارسال درخواست</button>
+      </form>
+    {% else %}
+      <p role="status">در حال حاضر هیچ مدل تصویری در تنظیمات فعال نیست.</p>
+    {% endif %}
+  </section>
+
+  <section class="model-section" aria-labelledby="models-title">
+    <div class="section-heading">
+      <span class="section-kicker">فهرست مجاز سرور</span>
+      <h2 id="models-title">مدل‌های تصویر</h2>
+      <p>گزینه‌ها بر اساس کاتالوگ داخلی نمایش داده می‌شوند؛ شناسهٔ ارسال‌شده در سرور دوباره اعتبارسنجی می‌شود.</p>
+    </div>
+    <div class="model-grid">
+      {% for model in models %}
+        <article class="model-card">
+          <h3>
+            {{ model.display_name }}
+            {% if model.model_id == default_model_id %}<span class="default-badge">پیش‌فرض</span>{% endif %}
+          </h3>
+          <p>{{ model.description_fa }}</p>
+          <span class="model-category">{{ model.category_fa }}</span>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="history-section" aria-labelledby="history-title">
+    <div class="section-heading">
+      <span class="section-kicker">فقط برای حساب شما</span>
+      <h2 id="history-title">تاریخچهٔ درخواست‌ها</h2>
+    </div>
+    {% if history %}
+      <div class="history-list">
+        {% for job in history %}
+          <article class="history-card">
+            <div>
+              <strong>{{ job.get_status_display }}</strong>
+              <span>{{ job.model_id }} · {{ job.created_at|date:"Y/m/d H:i" }}</span>
+              <p>{{ job.prompt }}</p>
+              {% if job.error_message %}<p class="muted-text">{{ job.error_message }}</p>{% endif %}
+            </div>
+            <div class="history-images">
+              {% for output in job.outputs.all %}
+                <img
+                  src="{% url 'generated-image' output.id %}"
+                  alt="خروجی درخواست تصویر"
+                  loading="lazy"
+                >
+              {% endfor %}
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="muted-text">هنوز درخواستی ثبت نشده است.</p>
+    {% endif %}
+  </section>
+{% endif %}
+{{ model_options|json_script:"image-model-options" }}
+{% endblock %}

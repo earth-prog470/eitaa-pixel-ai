@@ -15,3 +15,12 @@
 - Added strict prompt, dimensions, strength, and uploaded-image validation plus timeout/error and in-memory processing-status handling.
 - Added a clearly labeled, non-generative Demo Provider as the only registered provider. No paid service, real API integration, UI, or API key was activated.
 - Added unit coverage for validation, provider selection, demo semantics, credentials, and timeout handling.
+
+## AvalAI image generation
+
+- Added a central, configurable catalog for the five requested AvalAI image models, with model-validated image/edit operations and documented size/quality options.
+- Added the OpenAI SDK adapter for AvalAI's `/v1/images/generations` and `/v1/images/edits` APIs, including timeout/error mapping, bounded image decoding, and a strict output-host allowlist.
+- Added authenticated, CSRF-protected, cost-confirmed generation routes, a minimal Persian model selector, a per-user request throttle, and user-owned generation history.
+- Added private media output storage and an authenticated owner-checked image response; removed direct development media serving.
+- Added mocked API, provider error, catalog, form, CSRF, rate-limit, persistence, and ownership tests. Tests make no real AvalAI requests.
+- Availability of models and URL hosts remains dependent on the user's AvalAI account and provider responses. No paid request has been sent by this implementation.
