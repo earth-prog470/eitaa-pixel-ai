@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}حساب کاربری | پیکسل‌ای‌آی{% endblock %}
+
+{% block content %}
+<section class="studio-panel login-panel" aria-labelledby="profile-title">
+  <h1 id="profile-title">حساب کاربری</h1>
+  <dl>
+    <dt>نام کاربری داخلی</dt>
+    <dd>{{ request.user.username }}</dd>
+    {% if profile.eitaa_user_id %}
+      <dt>شناسهٔ ایتا</dt>
+      <dd>{{ profile.eitaa_user_id }}</dd>
+    {% endif %}
+    {% if profile.display_name %}
+      <dt>نام نمایشی</dt>
+      <dd>{{ profile.display_name }}</dd>
+    {% endif %}
+  </dl>
+</section>
+{% endblock %}

@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.http import JsonResponse
-from django.urls import path
+from django.urls import include, path
 
 from apps.studio.views import (
     generate_image,
@@ -41,6 +41,8 @@ urlpatterns = [
         name="login",
     ),
     path("admin/", admin.site.urls),
+
+    path("accounts/", include("apps.accounts.urls")),
 ]
 
 handler404 = "config.views.custom_404"

@@ -1,7 +1,22 @@
-# Eitaa integration boundary
+# ورود یکپارچه با ایتا
 
-Phase 1 creates the `apps.eitaa` application as a future integration boundary only. It does not import an Eitaa SDK, read WebView globals, trust client-supplied identity, or implement an authentication flow.
+این پیاده‌سازی از [مستندات رسمی توسعه‌دهندگان ایتا](https://developer.eitaa.com/docs/Develop/AuthorizationViaHash)، [مرجع `initData` و SDK](https://developer.eitaa.com/docs/Develop/JsSDK/init-data) و فایل رسمی [eitaa-web-app.js](https://developer.eitaa.com/eitaa-web-app.js) استفاده می‌کند. SDK رسمی فقط در صفحهٔ ورود و مستقیماً از دامنهٔ ایتا بارگذاری می‌شود.
 
-Before integration, confirm the official and current Eitaa documentation for supported WebView APIs, identity verification, request signing, and deployment origins. Design server-side verification from that documentation; never accept an unverified user ID or authorization claim supplied by browser JavaScript. Keep secrets server-side and test the flow independently of local development.
+مرورگر فقط `window.Eitaa.WebApp.initData` خام را در یک درخواست POST دارای CSRF ارسال می‌کند. سرور با `EITAA_BOT_TOKEN`، الگوریتم HMAC-SHA256 دو‌مرحله‌ای مستندشده را اجرا می‌کند، امضا را با مقایسهٔ ثابت‌زمان بررسی می‌کند، تکرار پارامترها را رد می‌کند، `auth_date` را محدود به بازهٔ پیکربندی‌شده می‌کند و شناسهٔ عددی کاربر را در محدودهٔ ۵۲ بیت می‌سنجد. `initDataUnsafe` و هر شناسهٔ جداگانهٔ ارسالی مرورگر مبنای احراز هویت نیستند.
 
-The current dashboard works as a normal browser page and does not depend on undocumented host-app behavior.
+پس از تأیید، شناسهٔ ایتا با قید یکتای دیتابیس به `UserProfile` متصل می‌شود. حساب داخلی جدید گذرواژهٔ قابل استفاده ندارد. حساب‌های محلی موجود بر اساس نام یا نام نمایشی خودکار به ایتا متصل نمی‌شوند؛ برای پیوند آن‌ها باید بعداً فرایند جداگانه‌ای با احراز هویت مجدد طراحی شود. Django Login، مدیر `/admin/`، پروفایل خصوصی و خروج POST/CSRF نیز حفظ شده‌اند.
+
+تنظیمات:
+
+- `EITAA_BOT_TOKEN`: توکن برنامهٔ ایتا؛ فقط در secret manager یا `.env` محلی خارج از Git.
+- `EITAA_AUTH_MAX_AGE_SECONDS`: عمر مجاز `auth_date`، پیش‌فرض ۳۰۰ و محدود به ۳۰ تا ۶۰۰ ثانیه.
+
+از cache برای جلوگیری از استفادهٔ دوباره از همان دادهٔ امضاشده استفاده می‌شود. در deployment چندپردازه/چندسروری، backend اشتراکی و اتمیک Django cache را پیکربندی کنید؛ cache پیش‌فرض حافظه‌ای فقط در همان پردازه مؤثر است. شناسهٔ یکتا در دیتابیس نیز از ایجاد حساب ایتای تکراری جلوگیری می‌کند.
+
+آدرس رسمی `/api/app/verify` که در مستندات «اعتبارسنجی اضافی» آمده، در این پیاده‌سازی فراخوانی نمی‌شود؛ اعتبارسنجی محلی با HMAC مستندشده انجام می‌شود و توکن/`hash` به سرویس دیگری ارسال نمی‌شود. ورود ایتا بدون توکن تنظیم‌شده غیرفعال است و ورود نام کاربری/گذرواژهٔ Django کار می‌کند.
+
+مهاجرت شناسهٔ یکتای ایتا را در انتشار کنترل‌شده اعمال کنید:
+
+```powershell
+python manage.py migrate
+```

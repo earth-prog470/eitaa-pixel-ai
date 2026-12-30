@@ -42,3 +42,5 @@ python manage.py createsuperuser
 برای جزئیات معماری به [ARCHITECTURE](docs/ARCHITECTURE.md) و برای محدودهٔ این مرحله به [CHANGELOG](docs/CHANGELOG.md) مراجعه کنید.
 
 مدل‌ها و گزینه‌های مجاز در کاتالوگ Backend تعریف شده‌اند. تصاویر خروجی خصوصی‌اند و فقط پس از احراز هویت و تطبیق مالکیت قابل دریافت هستند. تنظیم میزبان URL خروجی و cache توزیع‌شده برای production در [AI_ENGINE](docs/AI_ENGINE.md) و [SECURITY](docs/SECURITY.md) توضیح داده شده است.
+
+ورود نام کاربری Django و مدیر حفظ شده‌اند. ورود یکپارچه ایتا فقط در صورت تنظیم توکن سمت سرور فعال می‌شود؛ نحوهٔ تنظیم SDK رسمی، اعتبارسنجی `initData` و cache اشتراکی در [راهنمای ورود ایتا](docs/EITAA_INTEGRATION.md) آمده است.

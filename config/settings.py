@@ -150,3 +150,23 @@ AVALAI_IMAGE_ALLOWED_HOSTS = tuple(
     if host.strip()
 )
 DATA_UPLOAD_MAX_MEMORY_SIZE = 12 * 1024 * 1024
+LOGIN_URL = "accounts:login"
+LOGIN_REDIRECT_URL = "/studio/"
+LOGOUT_REDIRECT_URL = "/"
+
+EITAA_BOT_TOKEN = os.getenv("EITAA_BOT_TOKEN", "").strip()
+try:
+    EITAA_AUTH_MAX_AGE_SECONDS = int(
+        os.getenv("EITAA_AUTH_MAX_AGE_SECONDS", "300")
+    )
+except ValueError as exc:
+    raise ValueError("EITAA_AUTH_MAX_AGE_SECONDS must be an integer.") from exc
+if not 30 <= EITAA_AUTH_MAX_AGE_SECONDS <= 600:
+    raise ValueError("EITAA_AUTH_MAX_AGE_SECONDS must be between 30 and 600.")
+
+SESSION_COOKIE_AGE = 60 * 60 * 24 * 7
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_SECURE = not DEBUG

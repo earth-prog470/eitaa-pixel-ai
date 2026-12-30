@@ -2,9 +2,15 @@
 
 {% block title %}ورود | پیکسل‌ای‌آی{% endblock %}
 
+{% block extra_head %}
+<script src="https://developer.eitaa.com/eitaa-web-app.js"></script>
+{% endblock %}
+
 {% block content %}
 <section class="studio-panel login-panel" aria-labelledby="login-title">
   <h1 id="login-title">ورود به حساب</h1>
+  {% include "accounts/_eitaa_login.html" %}
+  <h2>ورود با حساب داخلی</h2>
   <form method="post">
     {% csrf_token %}
     {% if form.errors %}

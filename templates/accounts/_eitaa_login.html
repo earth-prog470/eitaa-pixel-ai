@@ -1,0 +1,20 @@
+<form id="eitaa-login-form" method="post" action="{% url 'accounts:eitaa_login' %}">
+  {% csrf_token %}
+  <input id="eitaa-init-data" type="hidden" name="init_data">
+  <button class="button button-secondary" type="submit">ورود یکپارچه با ایتا</button>
+  <p id="eitaa-login-status" role="status" aria-live="polite"></p>
+</form>
+<script>
+  const eitaaLoginForm = document.querySelector("#eitaa-login-form");
+  eitaaLoginForm.addEventListener("submit", (event) => {
+    const webApp = window.Eitaa && window.Eitaa.WebApp;
+    const initData = webApp && webApp.initData;
+    if (typeof initData !== "string" || !initData) {
+      event.preventDefault();
+      document.querySelector("#eitaa-login-status").textContent =
+        "برای ورود یکپارچه، این صفحه را در برنامک ایتا باز کنید.";
+      return;
+    }
+    document.querySelector("#eitaa-init-data").value = initData;
+  });
+</script>
