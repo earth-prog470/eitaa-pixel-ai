@@ -3,6 +3,7 @@ from django.test import SimpleTestCase, override_settings
 from apps.ai_engine.catalog import (
     DEFAULT_MODEL_ID,
     MODEL_CATALOG,
+    PricingMethod,
     get_enabled_models,
     get_model,
     validate_model_options,
@@ -26,6 +27,17 @@ class ImageModelCatalogTests(SimpleTestCase):
     def test_default_model_is_sunburst(self):
         self.assertEqual(DEFAULT_MODEL_ID, "gpt-image-2.6-sunburst")
         self.assertEqual(get_model().model_id, DEFAULT_MODEL_ID)
+
+    def test_seedream_uses_documented_per_image_price_sizes_and_access_level(self):
+        seedream = get_model("seedream-5-0-260128")
+        self.assertEqual(seedream.sizes, ("1K", "2K", "4K"))
+        self.assertEqual(seedream.minimum_access_level, 1)
+        self.assertEqual(seedream.pricing_method, PricingMethod.PER_IMAGE)
+        self.assertEqual(seedream.pricing_currency, "USD")
+        self.assertEqual(
+            dict(seedream.pricing_rates),
+            {"output_image_usd": 0.035},
+        )
 
     @override_settings(AI_ENGINE_ENABLED_MODELS=("gpt-image-2.6-flare",))
     def test_catalog_can_disable_models_with_environment_setting(self):

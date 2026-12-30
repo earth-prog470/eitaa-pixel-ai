@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from enum import Enum
 
 from django.conf import settings
 
@@ -6,6 +7,11 @@ from apps.ai_engine.exceptions import InvalidGenerationInput
 
 
 DEFAULT_MODEL_ID = "gpt-image-2.6-sunburst"
+
+
+class PricingMethod(str, Enum):
+    PER_IMAGE = "per_image"
+    UNPUBLISHED = "unpublished"
 
 
 @dataclass(frozen=True)
@@ -19,6 +25,11 @@ class ImageModel:
     sizes: tuple[str, ...] = ()
     qualities: tuple[str, ...] = ()
     maximum_outputs: int = 2
+    pricing_method: PricingMethod = PricingMethod.UNPUBLISHED
+    pricing_currency: str | None = None
+    pricing_rates: tuple[tuple[str, float], ...] = ()
+    pricing_source_url: str = ""
+    minimum_access_level: int | None = None
 
 
 MODEL_CATALOG = (
@@ -60,7 +71,13 @@ MODEL_CATALOG = (
         category_fa="تولید و ویرایش تصویر",
         supports_text_to_image=True,
         supports_image_to_image=True,
+        sizes=("1K", "2K", "4K"),
         maximum_outputs=2,
+        pricing_method=PricingMethod.PER_IMAGE,
+        pricing_currency="USD",
+        pricing_rates=(("output_image_usd", 0.035),),
+        pricing_source_url="https://docs.avalai.ir/fa/providers/byteplus#seedream-5-0",
+        minimum_access_level=1,
     ),
     ImageModel(
         model_id="qwen-image-3.0-pro",
