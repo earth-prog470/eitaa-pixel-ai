@@ -22,6 +22,7 @@ class GenerationInputValidationTests(SimpleTestCase):
     def test_normalizes_prompt_and_accepts_supported_model_options(self):
         request = validate_text_to_image_request(
             "  یک منظره  ",
+            model_id="gpt-image-2.6-sunburst",
             size="1024x1536",
             quality="high",
         )

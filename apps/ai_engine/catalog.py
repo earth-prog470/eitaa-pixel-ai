@@ -6,10 +6,12 @@ from django.conf import settings
 from apps.ai_engine.exceptions import InvalidGenerationInput
 
 
-DEFAULT_MODEL_ID = "gpt-image-2.6-sunburst"
+DEFAULT_MODEL_ID = "gemini-nano-banana-3"
 
 
 class PricingMethod(str, Enum):
+    TOKEN_USAGE = "token_usage"
+    TOKEN_AND_PER_IMAGE = "token_and_per_image"
     PER_IMAGE = "per_image"
     UNPUBLISHED = "unpublished"
 
@@ -18,6 +20,7 @@ class PricingMethod(str, Enum):
 class ImageModel:
     model_id: str
     display_name: str
+    provider: str
     description_fa: str
     category_fa: str
     supports_text_to_image: bool
@@ -36,6 +39,7 @@ MODEL_CATALOG = (
     ImageModel(
         model_id="gpt-image-2.6-sunburst",
         display_name="GPT Image 2.6 Sunburst",
+        provider="OpenAI",
         description_fa="تولید تصویر و ویرایش دقیق بر پایهٔ مدل تصویر OpenAI.",
         category_fa="تولید و ویرایش تصویر",
         supports_text_to_image=True,
@@ -43,10 +47,22 @@ MODEL_CATALOG = (
         sizes=("1024x1024", "1024x1536", "1536x1024"),
         qualities=("low", "medium", "high"),
         maximum_outputs=2,
+        pricing_method=PricingMethod.TOKEN_USAGE,
+        pricing_currency="USD",
+        pricing_rates=(
+            ("input_text_per_million_tokens", 5.00),
+            ("cached_input_text_per_million_tokens", 1.25),
+            ("input_image_per_million_tokens", 8.00),
+            ("cached_input_image_per_million_tokens", 2.00),
+            ("output_text_per_million_tokens", 0.00),
+            ("output_image_per_million_tokens", 30.00),
+        ),
+        pricing_source_url="https://docs.avalai.ir/fa/pricing#gpt-image-2-6",
     ),
     ImageModel(
         model_id="gpt-image-2.6-flare",
         display_name="GPT Image 2.6 Flare",
+        provider="OpenAI",
         description_fa="تولید تصویر و ویرایش تصویر با شناسهٔ مستقیم AvalAI.",
         category_fa="تولید و ویرایش تصویر",
         supports_text_to_image=True,
@@ -54,19 +70,48 @@ MODEL_CATALOG = (
         sizes=("1024x1024", "1024x1536", "1536x1024"),
         qualities=("low", "medium", "high"),
         maximum_outputs=2,
+        pricing_method=PricingMethod.TOKEN_USAGE,
+        pricing_currency="USD",
+        pricing_rates=(
+            ("input_text_per_million_tokens", 5.00),
+            ("cached_input_text_per_million_tokens", 1.25),
+            ("input_image_per_million_tokens", 8.00),
+            ("cached_input_image_per_million_tokens", 2.00),
+            ("output_text_per_million_tokens", 0.00),
+            ("output_image_per_million_tokens", 30.00),
+        ),
+        pricing_source_url="https://docs.avalai.ir/fa/pricing#gpt-image-2-6",
     ),
     ImageModel(
         model_id="gemini-nano-banana-3",
         display_name="Nano Banana 3",
+        provider="Google",
         description_fa="مدل Google برای تولید و ویرایش تصویر؛ اندازه و کیفیت به تنظیم پیش‌فرض مدل واگذار می‌شود.",
         category_fa="تولید و ویرایش تصویر",
         supports_text_to_image=True,
         supports_image_to_image=True,
         maximum_outputs=2,
+        pricing_method=PricingMethod.TOKEN_AND_PER_IMAGE,
+        pricing_currency="USD",
+        pricing_rates=(
+            ("input_per_million_tokens", 1.50),
+            ("cached_input_per_million_tokens", 0.50),
+            ("output_text_per_million_tokens", 7.50),
+            ("output_image_per_million_tokens", 30.00),
+            ("output_image_default", 0.0336),
+            ("output_image_2048x2048", 0.0504),
+            ("output_image_4096x4096", 0.113),
+            ("output_image_8192x8192", 0.3402),
+        ),
+        pricing_source_url=(
+            "https://docs.avalai.ir/fa/news/"
+            "2026-12-27-gemini-claude-mistral-models#image-generation"
+        ),
     ),
     ImageModel(
         model_id="seedream-5-0-260128",
         display_name="Seedream 5.0",
+        provider="ByteDance",
         description_fa="مدل Seedream در مسیر تولید و ویرایش تصویر AvalAI.",
         category_fa="تولید و ویرایش تصویر",
         supports_text_to_image=True,
@@ -82,6 +127,7 @@ MODEL_CATALOG = (
     ImageModel(
         model_id="qwen-image-3.0-pro",
         display_name="Qwen Image 3.0 Pro",
+        provider="Alibaba",
         description_fa="مدل Qwen برای تولید و ویرایش تصویر از طریق AvalAI.",
         category_fa="تولید و ویرایش تصویر",
         supports_text_to_image=True,

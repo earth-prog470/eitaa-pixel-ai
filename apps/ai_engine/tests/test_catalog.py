@@ -24,9 +24,69 @@ class ImageModelCatalogTests(SimpleTestCase):
             },
         )
 
-    def test_default_model_is_sunburst(self):
-        self.assertEqual(DEFAULT_MODEL_ID, "gpt-image-2.6-sunburst")
+    def test_default_model_uses_the_documented_per_image_pricing_option(self):
+        self.assertEqual(DEFAULT_MODEL_ID, "gemini-nano-banana-3")
         self.assertEqual(get_model().model_id, DEFAULT_MODEL_ID)
+        self.assertEqual(
+            get_model().pricing_method,
+            PricingMethod.TOKEN_AND_PER_IMAGE,
+        )
+
+    def test_every_model_exposes_provider_options_and_pricing_method(self):
+        for model in MODEL_CATALOG:
+            with self.subTest(model=model.model_id):
+                self.assertTrue(model.provider)
+                self.assertIsInstance(model.sizes, tuple)
+                self.assertIsInstance(model.qualities, tuple)
+                self.assertIsInstance(model.pricing_method, PricingMethod)
+
+    def test_only_officially_published_prices_are_in_catalog(self):
+        priced_models = {
+            model.model_id: model
+            for model in MODEL_CATALOG
+            if model.pricing_method is not PricingMethod.UNPUBLISHED
+        }
+        self.assertEqual(
+            set(priced_models),
+            {
+                "gpt-image-2.6-sunburst",
+                "gpt-image-2.6-flare",
+                "gemini-nano-banana-3",
+                "seedream-5-0-260128",
+            },
+        )
+        for model in priced_models.values():
+            self.assertEqual(model.pricing_currency, "USD")
+            self.assertTrue(model.pricing_source_url.startswith("https://"))
+            self.assertTrue(model.pricing_rates)
+
+        for model in MODEL_CATALOG:
+            if model.pricing_method is PricingMethod.UNPUBLISHED:
+                with self.subTest(model=model.model_id):
+                    self.assertIsNone(model.pricing_currency)
+                    self.assertEqual(model.pricing_rates, ())
+                    self.assertEqual(model.pricing_source_url, "")
+
+    def test_documented_model_price_units_and_options_are_explicit(self):
+        flare = get_model("gpt-image-2.6-flare")
+        self.assertEqual(flare.provider, "OpenAI")
+        self.assertEqual(
+            dict(flare.pricing_rates)["output_image_per_million_tokens"],
+            30.00,
+        )
+        self.assertEqual(
+            flare.sizes,
+            ("1024x1024", "1024x1536", "1536x1024"),
+        )
+
+        nano_banana = get_model()
+        self.assertEqual(nano_banana.provider, "Google")
+        self.assertEqual(nano_banana.sizes, ())
+        self.assertEqual(nano_banana.qualities, ())
+        self.assertEqual(
+            dict(nano_banana.pricing_rates)["output_image_default"],
+            0.0336,
+        )
 
     def test_seedream_uses_documented_per_image_price_sizes_and_access_level(self):
         seedream = get_model("seedream-5-0-260128")
